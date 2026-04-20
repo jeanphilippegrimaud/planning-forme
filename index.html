@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programme Minceur 2 Mois</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f5f5f0; color: #2d2d2d; }
+  
+  header { background: linear-gradient(135deg, #2d6a4f, #52b788); color: white; padding: 30px 20px; text-align: center; }
+  header h1 { font-size: 1.8em; font-weight: 700; }
+  header p { margin-top: 8px; opacity: 0.9; font-size: 0.95em; }
+
+  .tabs { display: flex; background: white; border-bottom: 3px solid #52b788; overflow-x: auto; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .tab { padding: 14px 20px; cursor: pointer; font-weight: 600; font-size: 0.9em; white-space: nowrap; color: #666; border-bottom: 3px solid transparent; margin-bottom: -3px; transition: all 0.2s; }
+  .tab.active { color: #2d6a4f; border-bottom-color: #2d6a4f; }
+  .tab:hover { background: #f0faf4; }
+
+  .content { display: none; padding: 24px 20px; max-width: 800px; margin: 0 auto; }
+  .content.active { display: block; }
+
+  .card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .card h2 { color: #2d6a4f; font-size: 1.1em; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card h3 { color: #40916c; font-size: 0.95em; margin: 14px 0 8px; }
+
+  .badge { display: inline-block; background: #d8f3dc; color: #2d6a4f; border-radius: 20px; padding: 3px 10px; font-size: 0.8em; font-weight: 600; }
+  .badge.orange { background: #fff3cd; color: #856404; }
+  .badge.red { background: #f8d7da; color: #842029; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+  th { background: #d8f3dc; color: #2d6a4f; padding: 10px 8px; text-align: left; }
+  td { padding: 9px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+
+  .week-selector { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .week-btn { padding: 8px 16px; border: 2px solid #52b788; border-radius: 20px; cursor: pointer; background: white; color: #2d6a4f; font-weight: 600; font-size: 0.85em; transition: all 0.2s; }
+  .week-btn.active { background: #52b788; color: white; }
+
+  .menu-grid { display: grid; gap: 12px; }
+  .day-card { background: #f9fffe; border: 1px solid #d8f3dc; border-radius: 12px; padding: 16px; }
+  .day-card h3 { color: #2d6a4f; margin-bottom: 10px; font-size: 1em; }
+  .meal { margin-bottom: 8px; }
+  .meal-label { font-weight: 700; color: #40916c; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.5px; }
+  .meal-text { color: #444; font-size: 0.9em; margin-top: 2px; }
+
+  .recipe-grid { display: grid; gap: 16px; }
+  .recipe-card { border: 1px solid #d8f3dc; border-radius: 12px; overflow: hidden; }
+  .recipe-header { background: linear-gradient(135deg, #2d6a4f, #40916c); color: white; padding: 14px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .recipe-header h3 { font-size: 0.95em; }
+  .recipe-body { display: none; padding: 16px; background: white; }
+  .recipe-body.open { display: block; }
+  .recipe-meta { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .recipe-section { margin-bottom: 12px; }
+  .recipe-section h4 { color: #2d6a4f; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .recipe-section ul, .recipe-section ol { padding-left: 18px; font-size: 0.9em; line-height: 1.8; color: #444; }
+
+  .tip-box { background: #fff8e1; border-left: 4px solid #ffc107; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; font-size: 0.9em; }
+  .tip-box strong { color: #856404; }
+
+  .progress-section { }
+  .phase { background: white; border-radius: 12px; padding: 18px; margin-bottom: 12px; border-left: 5px solid #52b788; }
+  .phase h3 { color: #2d6a4f; margin-bottom: 8px; }
+  .phase p { color: #555; font-size: 0.9em; line-height: 1.6; }
+  .phase.phase2 { border-left-color: #40916c; }
+
+  .sport-grid { display: grid; gap: 12px; }
+  .sport-day { background: white; border-radius: 12px; padding: 16px; border-left: 4px solid #52b788; }
+  .sport-day.rest { border-left-color: #adb5bd; }
+  .sport-day h3 { color: #2d6a4f; font-size: 0.95em; margin-bottom: 8px; }
+  .sport-day.rest h3 { color: #666; }
+  .exercise-list { list-style: none; padding: 0; }
+  .exercise-list li { padding: 4px 0; font-size: 0.88em; color: #444; padding-left: 16px; position: relative; }
+  .exercise-list li::before { content: "→"; position: absolute; left: 0; color: #52b788; }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.4em; }
+    .tab { padding: 12px 14px; font-size: 0.82em; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🥗 Programme Minceur — 2 Mois</h1>
+  <p>Objectif : −3 à 4 kg • Sans faim • Cuisine de saison facile</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('regles')">📋 Les règles</div>
+  <div class="tab" onclick="showTab('menus')">🍽️ Menus</div>
+  <div class="tab" onclick="showTab('recettes')">👨‍🍳 Recettes</div>
+  <div class="tab" onclick="showTab('sport')">🏃 Sport</div>
+  <div class="tab" onclick="showTab('suivi')">📈 Suivi</div>
+</div>
+
+<!-- RÈGLES -->
+<div id="regles" class="content active">
+  <div class="card">
+    <h2>⚡ L'essentiel en 3 règles</h2>
+    <div class="tip-box"><strong>Règle 1 — La moitié de l'assiette = légumes</strong><br>Toujours. À chaque repas. Vous pouvez en reprendre à volonté.</div>
+    <div class="tip-box" style="border-color:#52b788; background:#f0faf4;"><strong>Règle 2 — 1 800 kcal/jour max</strong><br>Pas besoin de peser tout — suivez les quantités ci-dessous.</div>
+    <div class="tip-box" style="border-color:#17a2b8; background:#e8f4f8;"><strong>Règle 3 — Dîner léger, sans féculent</strong><br>C'est le levier le plus efficace. Le soir : soupe + protéine + légumes.</div>
+  </div>
+
+  <div class="card">
+    <h2>📏 Quantités à ne pas dépasser</h2>
+    <table>
+      <tr><th>Aliment</th><th>Quantité / repas</th><th>Fréquence</th></tr>
+      <tr><td>Féculents cuits (riz, pâtes, quinoa…)</td><td>200 g</td><td>Midi uniquement</td></tr>
+      <tr><td>Légumineuses (lentilles, pois chiches…)</td><td>200 g</td><td>3x/semaine ✅</td></tr>
+      <tr><td>Pain complet</td><td>2 tranches</td><td>Matin ou midi</td></tr>
+      <tr><td>Viande</td><td>150 g</td><td>1x/jour max</td></tr>
+      <tr><td>Poisson</td><td>150 g</td><td>3x/semaine ✅</td></tr>
+      <tr><td>Œufs</td><td>2</td><td>3x/semaine</td></tr>
+      <tr><td>Fromage</td><td>30 g</td><td>1x/jour max</td></tr>
+      <tr><td>Huile d'olive</td><td>1 c. à soupe</td><td>Par repas</td></tr>
+      <tr><td>Légumes</td><td>À volonté 🎉</td><td>Tous les repas</td></tr>
+      <tr><td>Alcool</td><td>1 verre</td><td>Occasionnel</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>🌿 Légumes de saison disponibles (avril–juin)</h2>
+    <p style="font-size:0.9em; color:#444; line-height:1.8;">
+      Asperges • Petits pois • Fèves • Épinards • Radis • Laitue • Roquette • Brocoli • Courgettes (dès mai) • Tomates (dès juin) • Carottes nouvelles • Fenouil • Poireaux • Champignons
+    </p>
+  </div>
+</div>
+
+<!-- MENUS -->
+<div id="menus" class="content">
+  <div class="week-selector">
+    <button class="week-btn active" onclick="showWeek(1, this)">Semaine 1–2</button>
+    <button class="week-btn" onclick="showWeek(2, this)">Semaine 3–4</button>
+    <button class="week-btn" onclick="showWeek(3, this)">Semaine 5–6</button>
+    <button class="week-btn" onclick="showWeek(4, this)">Semaine 7–8</button>
+  </div>
+
+  <div id="week1" class="menu-grid">
+    <div class="day-card">
+      <h3>🟢 Lundi</h3>
+      <div class="meal"><div class="meal-label">Matin</div><div class="meal-text">Café • 2 tartines pain complet + beurre léger • Yaourt nature • 1 orange</div></div>
+      <div class="meal"><div class="meal-label">Midi</div><div class="meal-text">Salade d'asperges vinaigrette • Filet de cabillaud vapeur (150g) • Riz complet (200g) • 1 pomme</div></div>
+      <div class="meal"><div class="meal-label">Soir</div><div class="meal-text">Soupe de poireaux-carottes • Omelette aux herbes (2 œufs) • Salade verte</div></div>
+    </div>
+    <div class="day-card">
+      <h3>🟢 Mardi</h3>
+      <div class="meal"><div class="meal-label">Matin</div><div class="meal-text">Café • Flocons d'avoine (60g) + lait • 1 fruit de saison</div></div>
+      <div class="meal"><div class="meal-label">Midi</div><div class="meal-text">Velouté de petits pois • Poulet rôti (150g) • Quinoa (200g) • Fromage blanc</div></div>
+      <div class="meal"><div class="meal-label">Soir</div><div class="meal-text">Soupe de brocoli • Saumon en papillote (150g) • Épinards à l'ail</div></div>
+    </div>
+    <div class="day-card">
+      <h3>🟢 Mercredi</h3>
+      <div class="meal"><div class="meal-label">Matin</div><div class="meal-text">Café • 2 tartines pain complet • 1 œuf à la coque • 1 fruit</div></div>
+      <div class="meal"><div class="meal-label">Midi</div><div class="meal-text">Salade de lentilles aux radis et carottes • Thon en boîte (100g) • Yaourt</div></div>
+      <div class="meal"><div class="meal-label">Soir</div><div class="meal-text">Gaspacho de légumes • Blanc de poulet (150g) grillé • Ratatouille légère</div></div>
+    </div>
+    <div class="day-card">
+      <h3>🟢 Jeudi</h3>
+      <div class="meal"><div class="meal-label">Matin</div><div class="meal-text">Café • Yaourt grec + miel + noix • 1 tranche pain complet • 1 fruit</div></div>
+      <div class="meal"><div class="meal-label">Midi</div><div class="meal-text">Asperges sauce légère • Pavé de saumon (150g) • Pommes de terre vapeur (200g)</div></div>
+      <div class="meal"><div class="meal-label">Soir</div><div class="meal-text">Soupe de champignons • 2 œufs brouillés aux herbes • Salade roquette</div></div>
+    </div>
+    <div class="day-card">
+      <h3>🟢 Vendredi</h3>
+      <div class="meal"><div class="meal-label">Matin</div><div class="meal-text">Café • 2 tartines pain complet + purée d'amande • 1 yaourt • 1 fruit</div></div>
+      <div class="meal"><div class="meal-label">Midi</div><div class="meal-text">Salade niçoise (thon, haricots verts, œuf, tomate) • Pâtes complètes (200g) • Fruit</div></div>
+      <div class="meal"><div class="meal-label">Soir</div><div class="meal-text">Soupe de fenouil • Filet de lieu noir poêlé • Épinards sautés à l'ail</div></div>
+    </div>
+    <div class="day-card">
+      <h3>🟡 Week-end — Repas plaisir autorisé</h3>
+      <div class="meal"><div class="meal-label">Conseil</div><div class="meal-text">1 repas libre le week-end (pas de culpabilité). Continuez à garnir la moitié de l'assiette de légumes même dans les restaurants. Apéritif léger : crudités + houmous plutôt que chips.</div></div>
+    </div>
+  </div>
+
+  <div id="week2" class="menu-grid" style="display:none">
+    <div class="day-card">
+      <h3>🟢 Lundi</h3>
+      <div class="meal"><div class="meal-label">Matin</div><div class="meal-text">Café • Flocons d'avoine (60g) lait + banane • Yaourt</div></div>
+      <div class="meal"><div class="meal-label">Midi</div><div class="meal-text">Soupe froide de petits pois-menthe • Filet de dorade (150g) • Boulgour (200g) • Fruit</div></div>
+      <div class="meal"><div class="meal-label">Soir</div><div class="meal-text">Velouté de courgettes • Tofu poêlé (150g) • Salade de roquette-radis</div></div>
+    </div>
+    <div class="day-card">
+      <h3>🟢 Mardi–Vendredi</h3>
+      <div class="meal"><div class="meal-label">Principe</div><div class="meal-text">Variez les protéines : poisson 3x, légumineuses 2x. Alternez les soupes du soir (courgette, brocoli, carotte-gingembre, poireau). Ajoutez des fèves et petits pois frais en accompagnement — c'est la pleine saison !</div></div>
+    </div>
+  </div>
+
+  <div id="week3" class="menu-grid" style="display:none">
+    <div class="day-card">
+      <h3>🟢 Semaines 5–6 : les courgettes arrivent !</h3>
+      <div class="meal"><div class="meal-label">Nouveautés</div><div class="meal-text">Intégrez courgettes, tomates cerises, aubergines. Variez avec des gaspachos maison, des courgettes farcies légères, des poêlées méditerranéennes. Continuez le même rythme : légumes à volonté, féculents le midi, dîner léger.</div></div>
+    </div>
+  </div>
+
+  <div id="week4" class="menu-grid" style="display:none">
+    <div class="day-card">
+      <h3>🟢 Semaines 7–8 : tomates et été</h3>
+      <div class="meal"><div class="meal-label">Objectif final</div><div class="meal-text">Vous êtes à 2 semaines de l'été ! Profitez des tomates, concombres, poivrons. Les salades composées repas sont parfaites : base verte + protéine + quelques féculents. Légères, rassasiantes, rapides.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECETTES -->
+<div id="recettes" class="content">
+
+  <div class="recipe-grid">
+
+    <div class="recipe-card">
+      <div class="recipe-header" onclick="toggleRecipe(this)">
+        <h3>🥗 Salade de lentilles printanière</h3>
+        <span>▼</span>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-meta">
+          <span class="badge">15 min</span>
+          <span class="badge">Midi</span>
+          <span class="badge orange">~380 kcal</span>
+        </div>
+        <div class="recipe-section">
+          <h4>Ingrédients (1 personne)</h4>
+          <ul>
+            <li>200 g de lentilles vertes cuites (en boîte, c'est très bien)</li>
+            <li>4 radis, 1 carotte râpée, 1 poignée de roquette</li>
+            <li>1 œuf dur</li>
+            <li>1 c. à soupe d'huile d'olive + vinaigre + moutarde</li>
+            <li>Persil, sel, poivre</li>
+          </ul>
+        </div>
+        <div class="recipe-section">
+          <h4>Préparation</h4>
+          <ol>
+            <li>Rincez les lentilles, égouttez-les.</li>
+            <li>Mélangez avec les légumes et l'œuf coupé en quartiers.</li>
+            <li>Préparez la vinaigrette, assaisonnez, parsemez de persil.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-card">
+      <div class="recipe-header" onclick="toggleRecipe(this)">
+        <h3>🐟 Saumon en papillote aux asperges</h3>
+        <span>▼</span>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-meta">
+          <span class="badge">20 min</span>
+          <span class="badge">Midi ou soir</span>
+          <span class="badge orange">~350 kcal</span>
+        </div>
+        <div class="recipe-section">
+          <h4>Ingrédients (1 personne)</h4>
+          <ul>
+            <li>150 g de pavé de saumon</li>
+            <li>6 asperges vertes</li>
+            <li>1 c. à café d'huile d'olive, jus de citron</li>
+            <li>Aneth, sel, poivre</li>
+          </ul>
+        </div>
+        <div class="recipe-section">
+          <h4>Préparation</h4>
+          <ol>
+            <li>Préchauffez le four à 180°C.</li>
+            <li>Disposez le saumon et les asperges sur une feuille de papier cuisson.</li>
+            <li>Arrosez d'huile et de citron, salez, poivrez, ajoutez l'aneth.</li>
+            <li>Fermez la papillote et enfournez 18 minutes.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-card">
+      <div class="recipe-header" onclick="toggleRecipe(this)">
+        <h3>🥣 Soupe de poireaux-carottes express</h3>
+        <span>▼</span>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-meta">
+          <span class="badge">20 min</span>
+          <span class="badge">Soir</span>
+          <span class="badge orange">~120 kcal</span>
+        </div>
+        <div class="recipe-section">
+          <h4>Ingrédients (2 personnes)</h4>
+          <ul>
+            <li>2 poireaux, 3 carottes</li>
+            <li>1 pomme de terre (pour lier légèrement)</li>
+            <li>1 cube de bouillon de légumes</li>
+            <li>Sel, poivre, herbes de Provence</li>
+          </ul>
+        </div>
+        <div class="recipe-section">
+          <h4>Préparation</h4>
+          <ol>
+            <li>Émincez les poireaux, coupez carottes et pomme de terre en dés.</li>
+            <li>Faites revenir les poireaux 3 min à sec dans une casserole.</li>
+            <li>Ajoutez les carottes, la pomme de terre et 800 ml d'eau + bouillon.</li>
+            <li>Cuisez 15 min, mixez, ajustez l'assaisonnement.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-card">
+      <div class="recipe-header" onclick="toggleRecipe(this)">
+        <h3>🍗 Poulet rôti au citron-thym (sans four)</h3>
+        <span>▼</span>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-meta">
+          <span class="badge">15 min</span>
+          <span class="badge">Midi</span>
+          <span class="badge orange">~280 kcal</span>
+        </div>
+        <div class="recipe-section">
+          <h4>Ingrédients (1 personne)</h4>
+          <ul>
+            <li>150 g de blanc ou cuisse de poulet sans peau</li>
+            <li>Jus d'1/2 citron, 1 branche de thym</li>
+            <li>1 c. à café d'huile d'olive</li>
+            <li>Sel, poivre, paprika</li>
+          </ul>
+        </div>
+        <div class="recipe-section">
+          <h4>Préparation</h4>
+          <ol>
+            <li>Aplatissez légèrement le poulet au couteau.</li>
+            <li>Faites chauffer l'huile dans une poêle, saisissez 5 min de chaque côté.</li>
+            <li>Ajoutez le citron, le thym et le paprika, couvrez 3 min.</li>
+            <li>Servez avec une grande poêlée de légumes de saison.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-card">
+      <div class="recipe-header" onclick="toggleRecipe(this)">
+        <h3>🥚 Omelette aux herbes et épinards</h3>
+        <span>▼</span>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-meta">
+          <span class="badge">10 min</span>
+          <span class="badge">Soir</span>
+          <span class="badge orange">~220 kcal</span>
+        </div>
+        <div class="recipe-section">
+          <h4>Ingrédients (1 personne)</h4>
+          <ul>
+            <li>2 œufs</li>
+            <li>1 grosse poignée d'épinards frais</li>
+            <li>Ciboulette, persil, sel, poivre</li>
+            <li>1 c. à café d'huile d'olive</li>
+          </ul>
+        </div>
+        <div class="recipe-section">
+          <h4>Préparation</h4>
+          <ol>
+            <li>Battez les œufs avec les herbes, sel et poivre.</li>
+            <li>Faites tomber les épinards 1 min dans la poêle huilée.</li>
+            <li>Versez les œufs dessus, cuisez à feu doux 3–4 min.</li>
+            <li>Pliez l'omelette et servez avec une salade verte.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-card">
+      <div class="recipe-header" onclick="toggleRecipe(this)">
+        <h3>🫛 Velouté de petits pois à la menthe</h3>
+        <span>▼</span>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-meta">
+          <span class="badge">15 min</span>
+          <span class="badge">Soir</span>
+          <span class="badge orange">~130 kcal</span>
+        </div>
+        <div class="recipe-section">
+          <h4>Ingrédients (2 personnes)</h4>
+          <ul>
+            <li>400 g de petits pois (surgelés c'est parfait)</li>
+            <li>1 oignon, quelques feuilles de menthe fraîche</li>
+            <li>600 ml de bouillon de légumes</li>
+            <li>Sel, poivre, 1 yaourt nature (pour servir)</li>
+          </ul>
+        </div>
+        <div class="recipe-section">
+          <h4>Préparation</h4>
+          <ol>
+            <li>Faites revenir l'oignon haché 3 min.</li>
+            <li>Ajoutez les petits pois et le bouillon, cuisez 10 min.</li>
+            <li>Mixez avec la menthe, assaisonnez.</li>
+            <li>Servez avec une cuillerée de yaourt nature sur le dessus.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-card">
+      <div class="recipe-header" onclick="toggleRecipe(this)">
+        <h3>🐟 Cabillaud vapeur sauce vierge</h3>
+        <span>▼</span>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-meta">
+          <span class="badge">20 min</span>
+          <span class="badge">Midi ou soir</span>
+          <span class="badge orange">~280 kcal</span>
+        </div>
+        <div class="recipe-section">
+          <h4>Ingrédients (1 personne)</h4>
+          <ul>
+            <li>150 g de cabillaud</li>
+            <li>2 tomates cerises, 1/2 échalote, basilic</li>
+            <li>1 c. à soupe d'huile d'olive, jus de citron</li>
+            <li>Sel, poivre</li>
+          </ul>
+        </div>
+        <div class="recipe-section">
+          <h4>Préparation</h4>
+          <ol>
+            <li>Cuisez le cabillaud à la vapeur 10–12 min.</li>
+            <li>Mélangez tomates coupées, échalote émincée, huile, citron, basilic.</li>
+            <li>Versez la sauce vierge sur le poisson chaud.</li>
+            <li>Accompagnez de légumes vapeur ou d'une salade.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SPORT -->
+<div id="sport" class="content">
+  <div class="card">
+    <h2>📅 Planning hebdomadaire</h2>
+    <div class="sport-grid">
+      <div class="sport-day">
+        <h3>Lundi — 🏃 Course (45–50 min)</h3>
+        <ul class="exercise-list">
+          <li>Allure confortable : vous pouvez parler</li>
+          <li>Pas de sprint — c'est la zone 2 qui brûle les graisses</li>
+          <li>Échauffement 5 min marche rapide</li>
+        </ul>
+      </div>
+      <div class="sport-day">
+        <h3>Mercredi — 💪 Renforcement (40 min)</h3>
+        <ul class="exercise-list">
+          <li>Circuit 3 tours : squats, pompes, fentes, gainage, superman, dips</li>
+          <li>45 sec effort / 15 sec repos / 90 sec entre les tours</li>
+          <li>Progressez de 5 répétitions toutes les 2 semaines</li>
+        </ul>
+      </div>
+      <div class="sport-day rest">
+        <h3>Jeudi — 🚶 Récupération active</h3>
+        <ul class="exercise-list">
+          <li>Marche 30 min ou vélo tranquille</li>
+          <li>Stretching 10 min le soir</li>
+        </ul>
+      </div>
+      <div class="sport-day">
+        <h3>Vendredi — 🏃 Course (50–60 min)</h3>
+        <ul class="exercise-list">
+          <li>Même intensité, durée légèrement plus longue</li>
+          <li>Augmentez de 5 min toutes les 2 semaines</li>
+          <li>Option : remplacez par une sortie vélo 1h</li>
+        </ul>
+      </div>
+      <div class="sport-day rest">
+        <h3>Week-end — 🏔️ Activité plaisir</h3>
+        <ul class="exercise-list">
+          <li>Randonnée, vélo, jardinage, baignade…</li>
+          <li>Pas obligatoire mais bénéfique</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>💪 Détail du circuit renforcement</h2>
+    <table>
+      <tr><th>Exercice</th><th>Durée</th><th>Conseil clé</th></tr>
+      <tr><td>Squats</td><td>45 sec</td><td>Dos droit, genoux dans l'axe des pieds</td></tr>
+      <tr><td>Pompes (sur genoux ok)</td><td>45 sec</td><td>Ventre gainé, coudes à 45°</td></tr>
+      <tr><td>Fentes alternées</td><td>45 sec</td><td>Grand pas, genou arrière effleure le sol</td></tr>
+      <tr><td>Gainage frontal</td><td>30–45 sec</td><td>Position planche, respirez normalement</td></tr>
+      <tr><td>Superman</td><td>45 sec</td><td>Bras/jambes opposés, 2 sec de maintien</td></tr>
+      <tr><td>Dips sur chaise</td><td>45 sec</td><td>Dos proche de la chaise, coudes vers l'arrière</td></tr>
+      <tr><td>Mountain climbers lents</td><td>45 sec</td><td>Ramenez les genoux lentement, restez gainé</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- SUIVI -->
+<div id="suivi" class="content">
+  <div class="phase">
+    <h3>📅 Mois 1 (avril–mi-mai) — Lancer la machine</h3>
+    <p>Objectif : <strong>−1,5 à 2 kg</strong>. Les premières semaines vous perdez aussi de l'eau — c'est normal et motivant. Mettez en place les habitudes : ½ assiette légumes, dîner léger, 3 séances sport. Ne pesez-vous qu'une fois par semaine, le matin à jeun.</p>
+  </div>
+  <div class="phase phase2">
+    <h3>📅 Mois 2 (mi-mai–fin juin) — Confirmer les résultats</h3>
+    <p>Objectif : <strong>−1,5 à 2 kg supplémentaires</strong>. Augmentez légèrement la durée des courses (+5 à 10 min). Ajoutez une répétition de circuit musculaire. Profitez des légumes d'été (courgettes, tomates) qui arrivent.</p>
+  </div>
+
+  <div class="card">
+    <h2>📊 Tableau de suivi hebdomadaire</h2>
+    <table>
+      <tr><th>Semaine</th><th>Poids</th><th>Séances sport</th><th>Ressenti</th></tr>
+      <tr><td>S1</td><td>89 kg (départ)</td><td></td><td></td></tr>
+      <tr><td>S2</td><td></td><td></td><td></td></tr>
+      <tr><td>S3</td><td></td><td></td><td></td></tr>
+      <tr><td>S4</td><td></td><td></td><td></td></tr>
+      <tr><td>S5</td><td></td><td></td><td></td></tr>
+      <tr><td>S6</td><td></td><td></td><td></td></tr>
+      <tr><td>S7</td><td></td><td></td><td></td></tr>
+      <tr><td>S8</td><td></td><td></td><td></td></tr>
+    </table>
+    <p style="margin-top:12px; font-size:0.85em; color:#666;">💡 Si vous ne perdez rien pendant 2 semaines consécutives, réduisez les féculents du midi à 150g ou ajoutez 10 min de marche par jour.</p>
+  </div>
+
+  <div class="card">
+    <h2>✅ Check-list quotidienne</h2>
+    <table>
+      <tr><th>Habitude</th><th>Objectif</th></tr>
+      <tr><td>½ assiette de légumes à chaque repas</td><td>✓ tous les jours</td></tr>
+      <tr><td>Dîner sans féculent</td><td>✓ 6 soirs/7</td></tr>
+      <tr><td>1,5 L d'eau</td><td>✓ tous les jours</td></tr>
+      <tr><td>Pas de grignotage après 20h</td><td>✓ tous les jours</td></tr>
+      <tr><td>Manger lentement (20 min minimum)</td><td>✓ tous les jours</td></tr>
+      <tr><td>Sport 3x/semaine</td><td>✓ chaque semaine</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function showWeek(n, btn) {
+  document.querySelectorAll('[id^="week"]').forEach(w => w.style.display = 'none');
+  document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('week' + n).style.display = 'grid';
+  btn.classList.add('active');
+}
+
+function toggleRecipe(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('span');
+  body.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? '▲' : '▼';
+}
+</script>
+</body>
+</html>
